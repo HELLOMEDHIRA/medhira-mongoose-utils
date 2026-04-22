@@ -1,0 +1,73 @@
+site_name: MEDHIRA Mongoose Utils
+site_url: https://medhira-mongoose-utils.readthedocs.io
+site_description: Mongoose utilities for field-level encryption - Engineering Intelligence Across Everything
+site_author: MEDHIRA Team
+
+repo_url: https://github.com/HELLOMEDHIRA/medhira-mongoose-utils
+repo_name: HELLOMEDHIRA/medhira-mongoose-utils
+
+copyright: "Copyright &copy; 2024 MEDHIRA - Engineering Intelligence Across Everything"
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  logo: https://raw.githubusercontent.com/HELLOMEDHIRA/medhira/main/assets/medhira-logo.png
+  favicon: https://raw.githubusercontent.com/HELLOMEDHIRA/medhira/main/assets/medhira-logo.png
+  features:
+    - navigation.top
+    - navigation.tracking
+    - navigation.tabs
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search:
+      lang: en
+
+markdown_extensions:
+  - attr_list
+  - admonition
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Installation: getting-started/installation.md
+      - Quick Start: getting-started/quick-start.md
+  - API Reference:
+      - applyEncryptedFields: api/applyencryptedfields.md
+  - About:
+      - License: about/license.md
+      - Contributing: about/contributing.md
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/HELLOMEDHIRA
+    - icon: fontawesome/brands/twitter
+      link: https://twitter.com/medhira
+    - icon: fontawesome/brands/linkedin
+      link: https://linkedin.com/company/medhira
+    - icon: fontawesome/brands/npm
+      link: https://www.npmjs.com/package/medhira-mongoose-utils
+  version: 0.0.1
+  release: 0.0.1
