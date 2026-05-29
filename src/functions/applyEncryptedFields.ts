@@ -1,56 +1,87 @@
 import * as mongoose from 'mongoose';
-import { decryptText, encryptText } from '../utils';
-import { ApplyEncryptedFieldsI } from '../interfaces/applyEncryptedFields.interface';
+import decryptText from '../internal/decryptText';
+import encryptText from '../internal/encryptText';
+import { ApplyEncryptedFieldsConfig } from '../interfaces/applyEncryptedFields.interface';
+
 const { Types } = mongoose.Schema;
+const JSON_TAG = '__json__::';
 
-const applyEncryptedFields = (props: ApplyEncryptedFieldsI) => {
-  const { schema, fields, options,json_serialize=true } = props;
-  const { encrypt = encryptText, decrypt = decryptText } = options || {};
-  const encryptedFieldsPatch: Record<string, any> = {};
-  const JSON_TAG = '__json__::'
+const applyEncryptedFields = (props: ApplyEncryptedFieldsConfig): void => {
+  const {
+    schema,
+    encryptedFields,
+    fields,
+    options,
+    jsonSerialize,
+    json_serialize,
+  } = props;
 
-  fields.forEach((field) => {
+  const resolvedFields = encryptedFields ?? fields;
+  if (!resolvedFields?.length) {
+    throw new Error(
+      'applyEncryptedFields requires `encryptedFields` (or deprecated `fields`).',
+    );
+  }
+
+  const serializeJson = jsonSerialize ?? json_serialize ?? true;
+  const { encrypt = encryptText, decrypt = decryptText } = options ?? {};
+  const encryptedFieldsPatch: Record<string, mongoose.SchemaDefinitionProperty> =
+    {};
+
+  resolvedFields.forEach((field) => {
     const path = schema.path(field);
-    if(!path){
-      console.warn(`Field "${field}" is not defined in the schema. Skipping encryption.`)
+    if (!path) {
+      console.warn(
+        `Field "${field}" is not defined in the schema. Skipping encryption.`,
+      );
       return;
     }
+
     const originalOptions = path.options || {};
-    if(!json_serialize && path.instance !== 'String'){
-      console.warn(`Skipping non-string field "${field}" (json_serialize is false).`)
+    if (!serializeJson && path.instance !== 'String') {
+      console.warn(
+        `Skipping non-string field "${field}" (jsonSerialize is false).`,
+      );
       return;
     }
+
     encryptedFieldsPatch[field] = {
       ...originalOptions,
       type: Types.String,
-      set: (value: any) => {
-        if(value == null) return value;
+      set: (value: unknown) => {
+        if (value == null) return value;
         const isString = typeof value === 'string';
-        if(json_serialize && !isString){
-          const serialized = JSON.stringify(value);
-          return encrypt(JSON_TAG+serialized)
+        if (serializeJson && !isString) {
+          return encrypt(JSON_TAG + JSON.stringify(value));
         }
-        return encrypt(value)
+        return encrypt(String(value));
       },
       get: (value: string) => {
-        if(value == null) return value;
+        if (value == null) return value;
         const decrypted = decrypt(value);
-        if(json_serialize && decrypted.startsWith(JSON_TAG)){
+        if (serializeJson && decrypted.startsWith(JSON_TAG)) {
           const stripped = decrypted.slice(JSON_TAG.length);
-          try{
-            return JSON.parse(stripped)
-          }catch(err){
-            console.warn('Failed to parse JSON-tagged decrypted value:',err);
+          try {
+            return JSON.parse(stripped);
+          } catch (err) {
+            console.warn('Failed to parse JSON-tagged decrypted value:', err);
             return decrypted;
           }
         }
-        return decrypted
-      }
+        return decrypted;
+      },
     };
   });
 
   schema.add(encryptedFieldsPatch);
-  schema.set('toJSON', { getters: true });
-  schema.set('toObject', { getters: true });
+
+  const toJson = schema.get('toJSON') as Record<string, unknown> | undefined;
+  const toObject = schema.get('toObject') as
+    | Record<string, unknown>
+    | undefined;
+
+  schema.set('toJSON', { ...toJson, getters: true });
+  schema.set('toObject', { ...toObject, getters: true });
 };
+
 export default applyEncryptedFields;

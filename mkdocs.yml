@@ -6,7 +6,7 @@ site_author: MEDHIRA Team
 repo_url: https://github.com/HELLOMEDHIRA/medhira-mongoose-utils
 repo_name: HELLOMEDHIRA/medhira-mongoose-utils
 
-copyright: "Copyright &copy; 2024 MEDHIRA - Engineering Intelligence Across Everything"
+copyright: "Copyright &copy; 2024–2026 MEDHIRA - Engineering Intelligence Across Everything"
 
 theme:
   name: material
@@ -53,6 +53,7 @@ nav:
   - Getting Started:
       - Installation: getting-started/installation.md
       - Quick Start: getting-started/quick-start.md
+  - Architecture: architecture.md
   - API Reference:
       - applyEncryptedFields: api/applyencryptedfields.md
   - About:
@@ -69,5 +70,5 @@ extra:
       link: https://linkedin.com/company/medhira
     - icon: fontawesome/brands/npm
       link: https://www.npmjs.com/package/medhira-mongoose-utils
-  version: 0.0.1
-  release: 0.0.1
+  version: 0.1.0
+  release: 0.1.0

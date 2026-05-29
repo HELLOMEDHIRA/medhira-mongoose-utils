@@ -7,26 +7,25 @@ title: MEDHIRA Mongoose Utils
 </p>
 
 <p align="center">
-  <strong>Engineering Intelligence Across Everything</strong>
+  <strong>Field-level encryption for Mongoose — by MEDHIRA</strong>
 </p>
 
 ---
 
-`medhira-mongoose-utils` is a lightweight and flexible Mongoose plugin utility for field-level encryption.
+`medhira-mongoose-utils` adds transparent encryption to selected Mongoose schema fields using **your** `encrypt` and `decrypt` functions.
 
-!!! note
-    This package requires **mongoose** and **mongodb** as dependencies.
+!!! tip "Production"
+    Always supply custom `encrypt` / `decrypt` backed by your KMS or secrets manager.
 
-## Why MEDHIRA?
+## Features
 
-Data security is critical. **MEDHIRA Mongoose Utils** provides:
+- :shield: **Field-level encryption** — Only the paths you choose
+- :key: **Bring your own crypto** — Full control over algorithms and keys
+- :package: **Preserves schema options** — `required`, `default`, validators
+- :eye: **Getter-aware** — Works with `toJSON()` / `toObject()`
+- :material-language-typescript: **TypeScript** — Exported configuration types
 
-- :shield: **Field-Level Encryption** - Encrypt specific fields
-- :key: **Custom Functions** - Use your own encrypt/decrypt
-- :package: **Preserved Options** - Keeps `required`, `default`, etc.
-- :eye: **Getter Support** - Works with `toJSON`/`toObject`
-
-## Quick Example
+## Quick example
 
 ```ts
 import { applyEncryptedFields } from 'medhira-mongoose-utils';
@@ -34,19 +33,42 @@ import { applyEncryptedFields } from 'medhira-mongoose-utils';
 applyEncryptedFields({
   schema: CustomerSchema,
   encryptedFields: ['pan', 'aadhaar'],
-  options: {
-    encrypt: encryptText,
-    decrypt: decryptText,
-  }
+  options: { encrypt: encryptText, decrypt: decryptText },
 });
 ```
 
-## Sponsor & Support
+## Architecture at a glance
 
-To keep this library maintained and up-to-date, please consider sponsoring it on GitHub.
+```mermaid
+flowchart TB
+  subgraph App
+    W[Write plain text]
+    R[Read plain text]
+  end
+  subgraph Mongoose
+    SET[Setter + encrypt]
+    GET[Getter + decrypt]
+  end
+  DB[(MongoDB)]
 
-Or, if you're looking for private support or help, reach out to us at **hello.medhira@gmail.com**
+  W --> SET --> DB
+  DB --> GET --> R
+```
+
+## Documentation map
+
+| Section | Description |
+|---------|-------------|
+| [Installation](getting-started/installation.md) | Requirements and install |
+| [Quick Start](getting-started/quick-start.md) | End-to-end example |
+| [Architecture](architecture.md) | Design and data flow |
+| [API](api/applyencryptedfields.md) | `applyEncryptedFields` reference |
+
+## Support
+
+- [GitHub Issues](https://github.com/HELLOMEDHIRA/medhira-mongoose-utils/issues)
+- hello.medhira@gmail.com
 
 ---
 
-**MEDHIRA** - Engineering Intelligence Across Everything
+**MEDHIRA** — Engineering Intelligence Across Everything

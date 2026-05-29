@@ -1,121 +1,129 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/HELLOMEDHIRA/medhira/main/assets/medhira-logo.png" alt="MEDHIRA Logo" width="200"/>
+  <img src="https://raw.githubusercontent.com/HELLOMEDHIRA/medhira/main/assets/medhira-logo.png" alt="MEDHIRA Logo" width="180"/>
+</p>
+
+<h1 align="center">medhira-mongoose-utils</h1>
+
+<p align="center">
+  <strong>Field-level encryption for Mongoose schemas — simple, typed, and production-ready.</strong>
 </p>
 
 <p align="center">
-  <strong>Engineering Intelligence Across Everything</strong>
+  <a href="https://www.npmjs.com/package/medhira-mongoose-utils"><img src="https://img.shields.io/npm/v/medhira-mongoose-utils.svg?style=flat-square&color=indigo" alt="npm version"/></a>
+  <a href="https://www.npmjs.com/package/medhira-mongoose-utils"><img src="https://img.shields.io/npm/dm/medhira-mongoose-utils.svg?style=flat-square&color=indigo" alt="npm downloads"/></a>
+  <a href="https://medhira-mongoose-utils.readthedocs.io/"><img src="https://img.shields.io/readthedocs/medhira-mongoose-utils?style=flat-square&color=indigo" alt="Docs"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue?style=flat-square" alt="License"/></a>
+</p>
+
+<p align="center">
+  <a href="https://medhira-mongoose-utils.readthedocs.io/en/latest/getting-started/quick-start/">Quick Start</a>
+  ·
+  <a href="https://medhira-mongoose-utils.readthedocs.io/en/latest/api/applyencryptedfields/">API</a>
+  ·
+  <a href="https://medhira-mongoose-utils.readthedocs.io/en/latest/architecture/">Architecture</a>
+  ·
+  <a href="https://github.com/HELLOMEDHIRA/medhira-mongoose-utils/issues">Issues</a>
 </p>
 
 ---
 
-# medhira-mongoose-utils
+## Overview
 
-`medhira-mongoose-utils` is a lightweight and flexible Mongoose plugin utility that allows you to easily add **field-level encryption and decryption** to your schemas using your own `encrypt` and `decrypt` functions.
+`medhira-mongoose-utils` adds **transparent field-level encryption** to Mongoose schemas. You provide `encrypt` and `decrypt` functions; the library wires Mongoose getters/setters so values are encrypted at rest and decrypted when read.
 
-Perfect for securing sensitive fields like PAN, Aadhaar, contact numbers, or any personally identifiable information (PII).
+Ideal for PII such as PAN, Aadhaar, phone numbers, or any sensitive string fields.
 
-## Why MEDHIRA?
+## Features
 
-Data security is critical. **MEDHIRA Mongoose Utils** provides:
+| Feature | Description |
+|--------|-------------|
+| **Selective fields** | Encrypt only the paths you choose |
+| **Custom crypto** | Bring your own `encrypt` / `decrypt` (KMS, Vault, AES, etc.) |
+| **Schema options preserved** | `required`, `default`, validators stay intact |
+| **JSON-friendly** | Optional `jsonSerialize` for non-string values |
+| **TypeScript** | Exported config types |
+| **Minimal surface** | Single public export — no internal crypto leaked |
 
-- **Field-Level Encryption** - Encrypt specific fields in your schema
-- **Custom Functions** - Use your own encrypt/decrypt logic
-- **Preserved Options** - Keeps Mongoose options like `required`, `default`
-- **Getter Support** - Works with `toJSON` and `toObject`
-- **TypeScript Support** - Full type definitions
+## How it works
+
+```mermaid
+flowchart LR
+  A[Application code] -->|plain value| B[Mongoose setter]
+  B -->|encrypt| C[(MongoDB)]
+  C -->|ciphertext| D[Mongoose getter]
+  D -->|decrypt| A
+```
 
 ## Installation
 
 ```bash
-# NPM
-npm install medhira-mongoose-utils
-
-# Yarn
-yarn add medhira-mongoose-utils
+npm install medhira-mongoose-utils mongoose mongodb
 ```
 
-## Usage
+**Requirements:** Node.js 18+, Mongoose 8.24+ or 9.x, MongoDB driver 7.2+
 
-### 1. Your Schema
+## Quick start
 
 ```ts
 import { Schema } from 'mongoose';
+import { applyEncryptedFields } from 'medhira-mongoose-utils';
 
 const CustomerSchema = new Schema({
   pan: { type: String, required: true },
   aadhaar: { type: String },
-  contactNumber: { type: String, default: null },
 });
-```
 
-### 2. Your Encryption Functions
-
-```ts
-export const encryptText = (text: string): string => {
-  return 'encrypted-' + text;
-};
-
-export const decryptText = (text: string): string => {
-  return text.replace('encrypted-', '');
-};
-```
-
-### 3. Apply Encrypted Fields
-
-```ts
-import { applyEncryptedFields } from 'medhira-mongoose-utils';
-import { CustomerSchema } from './models';
-import { encryptText, decryptText } from './crypto';
+const encrypt = (text: string) => /* your crypto */ `enc:${text}`;
+const decrypt = (text: string) => text.replace(/^enc:/, '');
 
 applyEncryptedFields({
   schema: CustomerSchema,
-  encryptedFields: ['pan', 'aadhaar', 'contactNumber'],
-  options: {
-    encrypt: encryptText,
-    decrypt: decryptText,
-  }
+  encryptedFields: ['pan', 'aadhaar'],
+  options: { encrypt, decrypt },
 });
 ```
 
 ## API
 
-### applyEncryptedFields
+| Option | Type | Required | Description |
+|--------|------|----------|-------------|
+| `schema` | `Schema` | Yes | Mongoose schema to patch |
+| `encryptedFields` | `string[]` | Yes | Dot-path field names to encrypt |
+| `options.encrypt` | `(value: string) => string` | No* | Encrypt before persist |
+| `options.decrypt` | `(value: string) => string` | No* | Decrypt on read |
+| `jsonSerialize` | `boolean` | No | Serialize non-strings as JSON (default: `true`) |
 
-| Option | Type | Description |
-|--------|------|-------------|
-| `schema` | `Schema` | The Mongoose schema |
-| `encryptedFields` | `string[]` | Fields to encrypt/decrypt |
-| `encrypt` | `(value: string) => string` | Custom encryption function |
-| `decrypt` | `(value: string) => string` | Custom decryption function |
+\* For production, always pass explicit `encrypt` / `decrypt` implementations backed by your key management.
+
+Full reference: [Read the Docs](https://medhira-mongoose-utils.readthedocs.io/en/latest/api/applyencryptedfields/)
+
+## Security note
+
+> **Use your own encryption in production.** Default internal encryptors are for development only and are **not published** in the npm package. Never store keys inside ciphertext.
+
+## Documentation
+
+- [Installation](https://medhira-mongoose-utils.readthedocs.io/en/latest/getting-started/installation/)
+- [Quick Start](https://medhira-mongoose-utils.readthedocs.io/en/latest/getting-started/quick-start/)
+- [Architecture](https://medhira-mongoose-utils.readthedocs.io/en/latest/architecture/)
+- [API: applyEncryptedFields](https://medhira-mongoose-utils.readthedocs.io/en/latest/api/applyencryptedfields/)
 
 ## Contributing
 
-Contributions are welcome! Please follow these guidelines:
+Contributions are welcome. See [Contributing](https://medhira-mongoose-utils.readthedocs.io/en/latest/about/contributing/).
 
-1. Fork the repository
-2. Create a feature branch
-3. Submit a pull request
+## Support
 
-## Sponsor & Support
-
-To keep this library maintained and up-to-date, please consider sponsoring it on GitHub.
-
-Or, if you're looking for private support or help in customizing the experience, reach out to us at **hello.medhira@gmail.com**
+- GitHub Issues: [HELLOMEDHIRA/medhira-mongoose-utils](https://github.com/HELLOMEDHIRA/medhira-mongoose-utils/issues)
+- Email: hello.medhira@gmail.com
 
 ## About MEDHIRA
 
-**MEDHIRA** - Engineering Intelligence Across Everything
+**MEDHIRA** — Engineering Intelligence Across Everything
 
-- Website: [https://medhira.readthedocs.io/en/latest/](https://medhira.readthedocs.io/en/latest/)
-- GitHub: [https://github.com/HELLOMEDHIRA](https://github.com/HELLOMEDHIRA)
-- Email: hello.medhira@gmail.com
-
----
+- [Main docs](https://medhira.readthedocs.io/en/latest/)
+- [GitHub](https://github.com/HELLOMEDHIRA)
 
 ## License
 
-Apache-2.0
-
----
-
-Made with passion by MEDHIRA
+[Apache-2.0](LICENSE)

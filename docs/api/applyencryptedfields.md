@@ -6,63 +6,79 @@ Apply field-level encryption to Mongoose schema fields.
 
 ```ts
 import { applyEncryptedFields } from 'medhira-mongoose-utils';
+import type { ApplyEncryptedFieldsConfig } from 'medhira-mongoose-utils';
 ```
 
 ## Syntax
 
 ```ts
-applyEncryptedFields(options);
+applyEncryptedFields(config: ApplyEncryptedFieldsConfig): void;
 ```
 
-## Options
+## Configuration
 
 | Option | Type | Required | Description |
 |--------|------|----------|-------------|
-| `schema` | `Schema` | Yes | The Mongoose schema |
-| `encryptedFields` | `string[]` | Yes | Fields to encrypt/decrypt |
-| `encrypt` | `function` | No | Custom encryption function |
-| `decrypt` | `function` | No | Custom decryption function |
+| `schema` | `Schema` | Yes | The Mongoose schema to augment |
+| `encryptedFields` | `string[]` | Yes* | Field paths to encrypt/decrypt |
+| `options.encrypt` | `(value: string) => string` | No | Encrypt before save |
+| `options.decrypt` | `(value: string) => string` | No | Decrypt on read |
+| `jsonSerialize` | `boolean` | No | JSON-encode non-strings before encrypt (default: `true`) |
 
-## Parameters
+\* Deprecated alias: `fields` (use `encryptedFields`).
 
-### Options Object
+## TypeScript
 
 ```ts
 interface ApplyEncryptedFieldsOptions {
+  encrypt?: (value: string) => string;
+  decrypt?: (value: string) => string;
+}
+
+interface ApplyEncryptedFieldsConfig {
   schema: Schema;
   encryptedFields: string[];
-  options?: {
-    encrypt?: (value: string) => string;
-    decrypt?: (value: string) => string;
-  };
+  fields?: string[]; // deprecated
+  options?: ApplyEncryptedFieldsOptions;
+  jsonSerialize?: boolean;
+  json_serialize?: boolean; // deprecated
 }
 ```
 
 ## Example
 
 ```ts
+import { Schema } from 'mongoose';
 import { applyEncryptedFields } from 'medhira-mongoose-utils';
 
-const encrypt = (text: string) => Buffer.from(text).toString('base64');
-const decrypt = (text: string) => Buffer.from(text, 'base64').toString('utf-8');
+const UserSchema = new Schema({
+  email: { type: String, required: true },
+  ssn: { type: String },
+});
+
+const encrypt = (text: string) => Buffer.from(text, 'utf8').toString('base64');
+const decrypt = (text: string) => Buffer.from(text, 'base64').toString('utf8');
 
 applyEncryptedFields({
   schema: UserSchema,
-  encryptedFields: ['ssn', 'passport', 'creditCard'],
-  options: {
-    encrypt,
-    decrypt
-  }
+  encryptedFields: ['ssn'],
+  options: { encrypt, decrypt },
 });
 ```
 
-## Notes
+## Behavior
 
-- Fields should be of type `String`
-- Null values are preserved
-- Works with `toJSON()` and `toObject()`
-- Mongoose options like `required`, `default` are preserved
+- **Null/undefined** — Passed through without encryption.
+- **Missing paths** — Warns and skips undefined schema paths.
+- **Non-string paths** — When `jsonSerialize` is `false`, only `String` schema types are encrypted.
+- **Schema options** — `required`, `default`, and validators on the original path are preserved.
+- **Serialization** — `toJSON()` and `toObject()` use getters so decrypted values appear when configured.
 
-## Next Section
+## Security
 
-- [License](../about/license.md)
+Always provide production-grade `encrypt` / `decrypt` backed by your key management. Do not rely on any built-in development defaults.
+
+## See also
+
+- [Architecture](../architecture.md)
+- [Quick Start](../getting-started/quick-start.md)

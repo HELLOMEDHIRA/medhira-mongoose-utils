@@ -1,32 +1,28 @@
 # Installation
 
-Install MEDHIRA Mongoose Utils.
-
 ## Requirements
 
-- **Node.js** 18+
-- **mongoose** ^8.16.3
-- **mongodb** ^6.17.0
+| Dependency | Version |
+|------------|---------|
+| Node.js | 18+ |
+| mongoose | ^8.24.0 or ^9.0.0 |
+| mongodb | ^7.2.0 |
 
-## Install the Package
+## Install
 
 ```bash
-# NPM
-npm install medhira-mongoose-utils
-
-# Yarn
-yarn add medhira-mongoose-utils
+npm install medhira-mongoose-utils mongoose mongodb
 ```
 
-## Peer Dependencies
+## Peer dependencies
+
+`mongoose` and `mongodb` are peer dependencies — install them in your application:
 
 ```bash
 npm install mongoose mongodb
-# or
-yarn add mongoose mongodb
 ```
 
-## Next Steps
+## Next steps
 
-- [Quick Start](../getting-started/quick-start.md) - Configure encryption
-- [API Reference](../api/applyencryptedfields.md) - Full API
+- [Quick Start](quick-start.md)
+- [API Reference](../api/applyencryptedfields.md)

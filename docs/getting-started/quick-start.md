@@ -1,73 +1,79 @@
 # Quick Start
 
-Get started with MEDHIRA Mongoose Utils in 5 minutes.
+Get started in a few minutes.
 
-## Step 1: Define Your Schema
+## 1. Define your schema
 
 ```ts
 import { Schema } from 'mongoose';
 
-const CustomerSchema = new Schema({
+export const CustomerSchema = new Schema({
   pan: { type: String, required: true },
   aadhaar: { type: String },
   contactNumber: { type: String, default: null },
-  name: { type: String }
 });
 ```
 
-## Step 2: Create Encryption Functions
+## 2. Implement encrypt / decrypt
 
 ```ts
-export const encryptText = (text: string): string => {
-  // Your encryption logic (e.g., AES-256-GCM)
-  return Buffer.from(text).toString('base64');
+export const encrypt = (text: string): string => {
+  // Use AES-GCM, KMS, Vault, etc. in production
+  return Buffer.from(text, 'utf8').toString('base64');
 };
 
-export const decryptText = (text: string): string => {
-  // Your decryption logic
-  return Buffer.from(text, 'base64').toString('utf-8');
+export const decrypt = (text: string): string => {
+  return Buffer.from(text, 'base64').toString('utf8');
 };
 ```
 
-## Step 3: Apply Encryption
+## 3. Apply encrypted fields
 
 ```ts
 import { applyEncryptedFields } from 'medhira-mongoose-utils';
+import { CustomerSchema } from './customer.schema';
+import { encrypt, decrypt } from './crypto';
 
 applyEncryptedFields({
   schema: CustomerSchema,
   encryptedFields: ['pan', 'aadhaar', 'contactNumber'],
-  options: {
-    encrypt: encryptText,
-    decrypt: decryptText
-  }
+  options: { encrypt, decrypt },
 });
 ```
 
-## Complete Example
+## Flow
+
+```mermaid
+flowchart LR
+  A[Your app] --> B[applyEncryptedFields]
+  B --> C[Mongoose schema]
+  C --> D[(MongoDB ciphertext)]
+```
+
+## Complete minimal example
 
 ```ts
-import { Schema } from 'mongoose';
+import { Schema, model } from 'mongoose';
 import { applyEncryptedFields } from 'medhira-mongoose-utils';
 
-const encrypt = (text: string) => Buffer.from(text).toString('base64');
-const decrypt = (text: string) => Buffer.from(text, 'base64').toString('utf-8');
+const encrypt = (t: string) => `enc:${t}`;
+const decrypt = (t: string) => t.replace(/^enc:/, '');
 
 const UserSchema = new Schema({
   email: { type: String, required: true },
   ssn: { type: String },
-  password: { type: String }
 });
 
 applyEncryptedFields({
   schema: UserSchema,
   encryptedFields: ['ssn'],
-  options: { encrypt, decrypt }
+  options: { encrypt, decrypt },
 });
 
-export default UserSchema;
+export const User = model('User', UserSchema);
 ```
 
-## Next Section
+## Next steps
 
+- [Architecture](../architecture.md)
 - [API Reference](../api/applyencryptedfields.md)

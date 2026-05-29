@@ -1,12 +1,24 @@
 import { Schema } from 'mongoose';
-interface ApplyEncryptedFiedlsOptionsI {
-    encrypt: (value: string) => string;
-    decrypt: (value: string) => string;
+export interface ApplyEncryptedFieldsOptions {
+    encrypt?: (value: string) => string;
+    decrypt?: (value: string) => string;
 }
-interface ApplyEncryptedFieldsI {
+export interface ApplyEncryptedFieldsConfig {
     schema: Schema;
-    fields: string[];
-    options?: ApplyEncryptedFiedlsOptionsI;
+    /** Field paths to encrypt/decrypt. */
+    encryptedFields?: string[];
+    /**
+     * @deprecated Use `encryptedFields` instead. Kept for backward compatibility.
+     */
+    fields?: string[];
+    options?: ApplyEncryptedFieldsOptions;
+    /**
+     * When `true` (default), non-string values are JSON-serialized before encryption.
+     * When `false`, only Mongoose `String` paths are encrypted.
+     */
+    jsonSerialize?: boolean;
+    /**
+     * @deprecated Use `jsonSerialize` instead.
+     */
     json_serialize?: boolean;
 }
-export { ApplyEncryptedFiedlsOptionsI, ApplyEncryptedFieldsI };
